@@ -54,6 +54,22 @@ test_pod_level_non_root_context_allowed if {
     allowed(req)
 }
 
+test_pod_level_root_uid_denied if {
+    req := patched(good_pod, [
+        {"op": "remove", "path": concat("", [c, "/securityContext/runAsNonRoot"])},
+        {"op": "remove", "path": concat("", [c, "/securityContext/runAsUser"])},
+        {"op": "add", "path": "/request/object/spec/securityContext", "value": {"runAsUser": 0}},
+    ])
+    denied(req, "must not run as root")
+}
+
+test_container_uid_overrides_pod_level_root_uid_allowed if {
+    req := patched(good_pod, [
+        {"op": "add", "path": "/request/object/spec/securityContext", "value": {"runAsUser": 0}},
+    ])
+    allowed(req)
+}
+
 test_privileged_container_denied if {
     req := patched(good_pod, [{"op": "replace", "path": concat("", [c, "/securityContext/privileged"]), "value": true}])
     denied(req, "Container 'api' is privileged")
