@@ -4,12 +4,18 @@ import future.keywords.contains
 import future.keywords.if
 import future.keywords.in
 
-# DENY: containers running as root (runAsUser == 0)
+# A container's own runAsUser wins; otherwise it inherits the pod-level value.
+effective_run_as_user(pod, container) := object.get(
+    object.get(container, "securityContext", {}),
+    "runAsUser",
+    object.get(object.get(pod.spec, "securityContext", {}), "runAsUser", null)
+)
+
+# DENY: containers running as root (effective runAsUser == 0)
 deny contains msg if {
     input.request.kind.kind == "Pod"
     container := input.request.object.spec.containers[_]
-    sc := container.securityContext
-    sc.runAsUser == 0
+    effective_run_as_user(input.request.object, container) == 0
     msg := sprintf(
         "Container '%v' must not run as root (runAsUser=0). Set runAsNonRoot=true and runAsUser >= 1000.",
         [container.name]
