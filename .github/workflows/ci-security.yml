@@ -35,6 +35,9 @@ jobs:
             terraform -chdir="$dir" validate
             echo "::endgroup::"
           done
+      - name: Test VPC module plan paths
+        # The validate loop above already ran init for this module.
+        run: terraform -chdir=terraform/modules/vpc test
 
   helm:
     name: Helm — lint + template
