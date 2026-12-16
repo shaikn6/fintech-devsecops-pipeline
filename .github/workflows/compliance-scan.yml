@@ -142,6 +142,9 @@ jobs:
       - name: Run tfsec
         uses: aquasecurity/tfsec-action@v1.0.3
         with:
+          # Authenticate the release lookup so scheduled runs on shared runner
+          # IPs are not blocked by GitHub's unauthenticated API rate limit.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           working_directory: terraform/
           format: json
           additional_args: --out tfsec-results.json --soft-fail
