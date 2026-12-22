@@ -169,9 +169,9 @@ kubectl apply -f argocd/apps/fintech-app.yaml
 
 | Gate | Command | Reproduced locally (2026-11-15) | In CI |
 |------|---------|---------------------------------|-------|
-| Terraform fmt + validate | `terraform fmt -check`; `validate` per module | pass (fmt clean; eks + vpc valid) | [green](https://github.com/shaikn6/fintech-devsecops-pipeline/actions/runs/43576330049) |
+| Terraform fmt + validate | `terraform fmt -check`; `validate` per module | pass (fmt clean; eks + vpc valid) | [green](https://github.com/shaikn6/fintech-devsecops-pipeline/actions/workflows/ci-security.yml) |
 | Helm lint + template | `helm lint`; `helm template` | pass (1 chart, 0 failed) | green |
-| OPA/Rego unit tests | `opa test policies/` | 58/58 pass | green <!-- readme-truth: ignore --> |
+| OPA/Rego unit tests | `opa test policies/` | 60/60 pass | green <!-- readme-truth: ignore --> |
 | Conftest chart evaluation | `helm template … \| conftest test` | 9/9 pass; fails (exit 1) on an injected policy violation | green <!-- readme-truth: ignore --> |
 | Python reporter tests | `python -m unittest discover -s scripts` | 8/8 pass | green |
 
